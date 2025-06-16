@@ -1,0 +1,258 @@
+{
+    "方志遠Leo": {
+        "name": "方志遠Leo",
+        "id": "e545e4ef0b72467ea02402d9e16b004a",
+        "pay": 45000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "0_主管"
+    },
+    "許雅筑Mia": {
+        "name": "許雅筑Mia",
+        "id": "4f302b5e456247928f6f01842cc39122",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "溫柏翰Sam": {
+        "name": "溫柏翰Sam",
+        "id": "5d1949bfe569417f8b20c88415e94b56",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "邱詩涵Nina": {
+        "name": "邱詩涵Nina",
+        "id": "a229b75217ec470499714b4021745a1c",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "葉品妤Luna": {
+        "name": "葉品妤Luna",
+        "id": "70e9f528e8714b4bace3f756894d8c64",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "江承恩Max": {
+        "name": "江承恩Max",
+        "id": "2682b219ae4b40a2bdb34903b0a1885b",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "2_切肉區"
+    },
+    "顏睿哲Ian": {
+        "name": "顏睿哲Ian",
+        "id": "2cc790db4e9a4344ac495e59bff8ab80",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "2_切肉區"
+    },
+    "彭建宏": {
+        "name": "彭建宏",
+        "id": "70e5825c8fe8439f84eee4c38eb8d330",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "2_切肉區"
+    },
+    "沈冠廷Tom": {
+        "name": "沈冠廷Tom",
+        "id": "64d63e71a4294f27a1a16d70867244be",
+        "pay": 45000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "0_主管"
+    },
+    "游家豪Ray": {
+        "name": "游家豪Ray",
+        "id": "8479dd9ec39f4a02a4f18bf809001b0d",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "簡子軒Ben": {
+        "name": "簡子軒Ben",
+        "id": "734a9b85fe0b459989a94993762843dc",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "高宇翔Jay": {
+        "name": "高宇翔Jay",
+        "id": "93698fa0e107451daabe9e8a00798bc7",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "范育誠Roy": {
+        "name": "范育誠Roy",
+        "id": "4bc182414c484a27aaa316d470b30f9c",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "柯家瑋": {
+        "name": "柯家瑋",
+        "id": "468fbb254069493993dca0f0cb362882",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "1_廚房"
+    },
+    "余承翰Tim": {
+        "name": "余承翰Tim",
+        "id": "4310be70ea3a4afa94647e3bde5aaec8",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "孫銘哲": {
+        "name": "孫銘哲",
+        "id": "da10dbb61edd447091ca28866accf3cb",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "石柏宇Neil": {
+        "name": "石柏宇Neil",
+        "id": "bfe454621c1f46f3af2599646e1a9345",
+        "pay": 38000,
+        "payment_type": "monthly",
+        "employment_type": "FT",
+        "group": "3_出餐"
+    },
+    "戴宜蓁Amy": {
+        "name": "戴宜蓁Amy",
+        "id": "98dd047117aa418981a8f7824c7cebc7",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "白宗翰": {
+        "name": "白宗翰",
+        "id": "4b14817b29384435a482700553693a24",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "唐文傑": {
+        "name": "唐文傑",
+        "id": "98ea2568c51d441c88423671bc06b31c",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "姚俊毅Alan": {
+        "name": "姚俊毅Alan",
+        "id": "0a9f1ebae4fe4b259c4500527651c91f",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "魏淑芬": {
+        "name": "魏淑芬",
+        "id": "fc7a43f5d0fd4c2490ce4c8f135f514d",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "夏美玲": {
+        "name": "夏美玲",
+        "id": "1c62a59e6b0d40e2bcc09172058e4b4f",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "鍾明哲Dan": {
+        "name": "鍾明哲Dan",
+        "id": "3851b13800e245bda69c1f5115153382",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "紀欣妤Ivy": {
+        "name": "紀欣妤Ivy",
+        "id": "cf5d2daf7e464844a4ef38b6979da42f",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "童俊賢": {
+        "name": "童俊賢",
+        "id": "63defc396948413db936645b232a05b9",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "康志明": {
+        "name": "康志明",
+        "id": "28eb7074eb62416199dae0439e520404",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "曹國華": {
+        "name": "曹國華",
+        "id": "bbf14b86b2bb41b8bec35494f6ed3851",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "管振宇": {
+        "name": "管振宇",
+        "id": "350863c1866748cabeab15794c109c1f",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "藍志豪Gary": {
+        "name": "藍志豪Gary",
+        "id": "8d3cbf0f09f341a8aaf01efd137eafa3",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "5_洗滌"
+    },
+    "向彥廷": {
+        "name": "向彥廷",
+        "id": "544969e2ae4a4190aae10e45213ec174",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    },
+    "祁書豪": {
+        "name": "祁書豪",
+        "id": "4c8e9c0a353441f0b36aaf7eb93f8544",
+        "pay": 230,
+        "payment_type": "hourly",
+        "employment_type": "PT",
+        "group": "4_出餐_廚房"
+    }
+}
