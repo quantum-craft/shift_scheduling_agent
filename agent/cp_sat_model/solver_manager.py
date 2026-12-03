@@ -8,6 +8,7 @@ from agent.cp_sat_model.group_solver import GroupSolver
 from agent.cp_sat_model.constraints import worker_shift_constraint
 from agent.cp_sat_model.constraints import one_day_one_shift_constraint
 from agent.cp_sat_model.constraints import staff_requirement_constraint
+from agent.cp_sat_model.constraints import labor_law_days_off_constraint
 from agent.cp_sat_model.optimizations import work_days_per_group_optim_loss
 from agent.cp_sat_model.optimizations import day_off_request_per_group_optim_loss
 
@@ -60,8 +61,11 @@ class SolverManager:
             # 這個參數對performance的影響是什麼?
             solver.parameters.linearization_level = 0
             solver.parameters.enumerate_all_solutions = False
-            # solver.parameters.max_deterministic_time = 5
-            # solver.parameters.max_time_in_seconds = 5
+            # 固定搜尋執行緒數: CP-SAT 預設用機器的核心數, 在 1~2 核的環境(小型 VM, 受限的容器)
+            # 搜尋策略組合太少, 找得到解但無法證明最佳, 求解不會結束.
+            solver.parameters.num_workers = 8
+            # 時間上限: 逾時回傳目前找到的最佳可行解(狀態為 FEASIBLE).
+            solver.parameters.max_time_in_seconds = 30
 
             shift_schedule = {}
             for w in range(len(workers_in_group)):
@@ -281,6 +285,14 @@ class SolverManager:
                 all_days=self.all_days,
                 group_requirement_infos=self.group_requirement_infos,
                 covering_shifts=self.covering_shifts,
+                group_solvers=self.group_solvers,
+            )
+
+            # 勞基法四週變形工時: 每14天至少2日例假, 每28天例假及休息日至少8日.
+            # 各群組的天數設定在 labor_law_days_off_constraint 內.
+            labor_law_days_off_constraint(
+                all_days=self.all_days,
+                all_shifts=self.all_shifts,
                 group_solvers=self.group_solvers,
             )
         except Exception as e:
