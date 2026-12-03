@@ -12,7 +12,7 @@
 
 | 角色 | 負責 | 不負責 |
 | --- | --- | --- |
-| LLM（Azure OpenAI GPT-4.1 系列） | 理解使用者的話、決定下一步呼叫哪個工具、回報結果與錯誤 | 任何排班計算 |
+| LLM（預設 Azure OpenAI GPT-4.1 系列，可切換 OpenAI 或 Anthropic Claude） | 理解使用者的話、決定下一步呼叫哪個工具、回報結果與錯誤 | 任何排班計算 |
 | CP-SAT 求解器（OR-Tools） | 在所有硬性約束下找出最佳班表 | 理解自然語言 |
 
 LLM 只透過工具操作求解器，班表的正確性由求解器保證，不靠模型的推理能力。
@@ -69,6 +69,7 @@ agent/
   spec.yml, stub.py        以 langgraph-gen 從圖規格產生的骨架
   config.py                每次執行可調的設定：模型、系統提示
   prompts.py               系統提示（排班流程）
+  utils.py                 依 LLM_PROVIDER 建立模型並綁定工具
   shift_scheduling_tools.py  10 個工具
   cp_sat_model/            SolverManager、約束條件、最佳化目標
 models/                    Worker、Shift、GroupRequirementInfo 資料模型
@@ -82,7 +83,15 @@ local_data/                本機開發用的範例資料（姓名與員工 ID �
 
 需要 [uv](https://docs.astral.sh/uv/)；Python 3.11 與依賴由 uv 依 `.python-version` 和 `uv.lock` 安裝。
 
-1. 複製 `.env.example` 為 `.env`，填入 `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`，並把 `AZURE_DEPLOYMENT` 改成你自己的 Azure OpenAI 部署名稱。沒有 LangSmith 帳號時，把 `LANGSMITH_TRACING` 設為 `false`。
+1. 複製 `.env.example` 為 `.env`，用 `LLM_PROVIDER` 選擇模型供應商，並填入該供應商的設定：
+
+   | `LLM_PROVIDER` | 需要填的變數 |
+   | --- | --- |
+   | `azure`（預設） | `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`，`AZURE_DEPLOYMENT` 改成你自己的部署名稱 |
+   | `openai` | `OPENAI_API_KEY` |
+   | `anthropic` | `ANTHROPIC_API_KEY`、`ANTHROPIC_MODEL` |
+
+   沒有 LangSmith 帳號時，把 `LANGSMITH_TRACING` 設為 `false`。
 2. 啟動本機開發模式：
 
    ```bash
@@ -110,7 +119,7 @@ docker compose up
 
 API 文件在 `localhost:8246/docs`。
 
-`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。在 Azure 上實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定。
+`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。模型名稱在 `openai` 下直接生效；在 `azure` 下實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定；在 `anthropic` 下由 `ANTHROPIC_MODEL` 決定。
 
 ## 目前的範圍與限制
 
@@ -120,4 +129,5 @@ API 文件在 `localhost:8246/docs`。
 - 每個群組的求解上限是 30 秒，逾時會回傳當下找到的最佳可行解（狀態為 FEASIBLE）。
 - 班表目前只印在服務端輸出，尚未回傳成結構化資料。
 - `SolverManager` 是行程內的單一實例，一次只處理一個排班請求。
+- OpenAI 與 Anthropic 的切換已用本機模擬端點驗證請求格式與完整流程，尚未用真實 API 驗證。
 - 正式上線需要的外部資源：Postgres、Redis、LangSmith。
