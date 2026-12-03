@@ -1,23 +1,37 @@
 import os
 from functools import lru_cache
 from langchain_anthropic import ChatAnthropic
+from langchain_core.messages import AIMessage
+from langchain_ollama import ChatOllama
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from agent.shift_scheduling_tools import shift_scheduling_tool_list
 
-SUPPORTED_LLM_PROVIDERS = ("azure", "openai", "anthropic")
+SUPPORTED_LLM_PROVIDERS = ("azure", "openai", "anthropic", "ollama")
 
 
 @lru_cache(maxsize=16)
 def get_model_with_shift_scheduling_tool(model_name: str):
     model = get_model(model_name)
 
+    if get_llm_provider() == "ollama":
+        # Ollama 的 API 沒有關閉平行工具呼叫的參數. 排班工具有先後順序,
+        # 所以模型一次回多個工具呼叫時只保留第一個, 其餘留到下一輪.
+        return model.bind_tools(shift_scheduling_tool_list) | _keep_first_tool_call
+
     model = model.bind_tools(shift_scheduling_tool_list, parallel_tool_calls=False)
 
     return model
 
 
+def _keep_first_tool_call(message: AIMessage) -> AIMessage:
+    if len(message.tool_calls) <= 1:
+        return message
+
+    return message.model_copy(update={"tool_calls": message.tool_calls[:1]})
+
+
 def get_llm_provider() -> str:
-    """LLM 供應商由環境變數 LLM_PROVIDER 決定: azure(預設), openai, anthropic."""
+    """LLM 供應商由環境變數 LLM_PROVIDER 決定: azure(預設), openai, anthropic, ollama."""
 
     provider = (os.getenv("LLM_PROVIDER") or "azure").strip().lower()
     if provider not in SUPPORTED_LLM_PROVIDERS:
@@ -49,6 +63,22 @@ def get_model(model_name: str):
             )
 
         return ChatAnthropic(model=anthropic_model)
+
+    if provider == "ollama":
+        # 地端開源模型: 由本機的 Ollama 服務提供, 不需要 API key.
+        # 模型必須支援 tool calling, 由環境變數 OLLAMA_MODEL 指定.
+        ollama_model = os.getenv("OLLAMA_MODEL")
+        if not ollama_model:
+            raise ValueError(
+                "LLM_PROVIDER=ollama 時, 環境變數 OLLAMA_MODEL 未設定或為空值"
+            )
+
+        return ChatOllama(
+            model=ollama_model,
+            base_url=os.getenv("OLLAMA_BASE_URL") or None,
+            # Ollama 預設的 context 長度放不下系統提示, 10 個工具的定義和多輪工具結果
+            num_ctx=int(os.getenv("OLLAMA_NUM_CTX") or 16384),
+        )
 
     # azure: 實際使用的模型由 AZURE_DEPLOYMENT 指向的部署決定
     model = AzureChatOpenAI(
