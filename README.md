@@ -129,5 +129,4 @@ API 文件在 `localhost:8246/docs`。
 - 每個群組的求解上限是 30 秒，逾時會回傳當下找到的最佳可行解（狀態為 FEASIBLE）。
 - 班表目前只印在服務端輸出，尚未回傳成結構化資料。
 - `SolverManager` 是行程內的單一實例，一次只處理一個排班請求。
-- OpenAI 與 Anthropic 的切換已用本機模擬端點驗證請求格式與完整流程，尚未用真實 API 驗證。
 - 正式上線需要的外部資源：Postgres、Redis、LangSmith。
