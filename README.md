@@ -12,7 +12,7 @@
 
 | 角色 | 負責 | 不負責 |
 | --- | --- | --- |
-| LLM（預設 Azure OpenAI GPT-4.1 系列，可切換 OpenAI 或 Anthropic Claude） | 理解使用者的話、決定下一步呼叫哪個工具、回報結果與錯誤 | 任何排班計算 |
+| LLM（預設 Azure OpenAI GPT-4.1 系列；可切換 OpenAI、Anthropic Claude，或經 Ollama 使用地端開源模型） | 理解使用者的話、決定下一步呼叫哪個工具、回報結果與錯誤 | 任何排班計算 |
 | CP-SAT 求解器（OR-Tools） | 在所有硬性約束下找出最佳班表 | 理解自然語言 |
 
 LLM 只透過工具操作求解器，班表的正確性由求解器保證，不靠模型的推理能力。
@@ -72,6 +72,7 @@ agent/
   utils.py                 依 LLM_PROVIDER 建立模型並綁定工具
   shift_scheduling_tools.py  10 個工具
   cp_sat_model/            SolverManager、約束條件、最佳化目標
+mcp_server.py              把 10 個工具包成 MCP server
 models/                    Worker、Shift、GroupRequirementInfo 資料模型
 hrm/                       HRM 系統的 API client
 security/auth.py           LangGraph 平台的自訂驗證（以使用者 token 驗身分）
@@ -90,6 +91,7 @@ local_data/                本機開發用的範例資料（姓名與員工 ID �
    | `azure`（預設） | `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`，`AZURE_DEPLOYMENT` 改成你自己的部署名稱 |
    | `openai` | `OPENAI_API_KEY` |
    | `anthropic` | `ANTHROPIC_API_KEY`、`ANTHROPIC_MODEL` |
+   | `ollama`（地端開源模型） | `OLLAMA_MODEL`（預設 `glm-4.7-flash`）；先安裝 [Ollama](https://ollama.com) 並執行 `ollama pull glm-4.7-flash`，不需要 API key |
 
    沒有 LangSmith 帳號時，把 `LANGSMITH_TRACING` 設為 `false`。
 2. 啟動本機開發模式：
@@ -119,14 +121,39 @@ docker compose up
 
 API 文件在 `localhost:8246/docs`。
 
-`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。模型名稱在 `openai` 下直接生效；在 `azure` 下實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定；在 `anthropic` 下由 `ANTHROPIC_MODEL` 決定。
+`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。模型名稱在 `openai` 下直接生效；在 `azure` 下實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定；在 `anthropic` 下由 `ANTHROPIC_MODEL` 決定；在 `ollama` 下由 `OLLAMA_MODEL` 決定，模型必須支援 tool calling。
+
+使用 Ollama 時的兩個設定：`OLLAMA_NUM_CTX`（預設 16384）是 context 長度，Ollama 的預設值放不下系統提示、10 個工具的定義和多輪工具結果；以容器執行時，`OLLAMA_BASE_URL` 要改成 `http://host.docker.internal:11434` 才連得到主機上的 Ollama。
+
+## 以 MCP server 使用
+
+同一組 10 個工具也包成了 MCP server（`mcp_server.py`，使用官方 MCP Python SDK）。差別只在由誰決定呼叫順序：agent 版由 LangGraph 裡的 LLM 決定，MCP 版由連上來的 MCP client（例如 Claude Code、Claude Desktop）決定。呼叫順序寫在 server 的 instructions 裡。這個模式不需要設定任何 LLM 金鑰。
+
+```bash
+uv run mcp_server.py
+```
+
+MCP client 的設定範例（stdio）：
+
+```json
+{
+  "mcpServers": {
+    "shift-scheduling": {
+      "command": "uv",
+      "args": ["--directory", "/path/to/shift_scheduling_agent", "run", "mcp_server.py"]
+    }
+  }
+}
+```
+
+求解工具會把各群組的求解狀態和班表表格一起回傳給 client。
 
 ## 目前的範圍與限制
 
-- 員工、班次和人力需求目前從 `local_data/` 的 JSON 讀取。HRM API client 已經就緒，改成即時從 HRM 取資料是下一步。
+- 這個公開版本是示範用：員工、班次和人力需求從 `local_data/` 的 JSON 讀取（虛構資料）。實際上線的版本部署在 LangGraph 的雲端方案，資料來自公司的資料庫，那一部分不在這個 repo 裡。
 - 使用者 token 驗證的程式在 `security/auth.py`，目前沒有在 `langgraph.json` 啟用。
 - 各群組的休假天數設定寫在約束條件的程式裡，尚未改成由資料驅動。
 - 每個群組的求解上限是 30 秒，逾時會回傳當下找到的最佳可行解（狀態為 FEASIBLE）。
-- 班表目前只印在服務端輸出，尚未回傳成結構化資料。
+- agent 模式下班表只印在服務端輸出；MCP 模式會把班表表格回傳給 client。兩者都還不是結構化資料。
 - `SolverManager` 是行程內的單一實例，一次只處理一個排班請求。
 - 正式上線需要的外部資源：Postgres、Redis、LangSmith。
