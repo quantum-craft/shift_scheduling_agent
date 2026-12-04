@@ -125,6 +125,8 @@ API 文件在 `localhost:8246/docs`。
 
 使用 Ollama 時的兩個設定：`OLLAMA_NUM_CTX`（預設 16384）是 context 長度，Ollama 的預設值放不下系統提示、10 個工具的定義和多輪工具結果；以容器執行時，`OLLAMA_BASE_URL` 要改成 `http://host.docker.internal:11434` 才連得到主機上的 Ollama。
 
+`ollama` 路徑已用 `glm-4.7-flash` 在 Apple Silicon Mac 上實跑驗證：給明確日期的請求，以及「幫我排下個月的班」這類要先查今天日期的請求，都依序完成工具呼叫並排出班表，整趟約一分鐘。
+
 ## 以 MCP server 使用
 
 同一組 10 個工具也包成了 MCP server（`mcp_server.py`，使用官方 MCP Python SDK）。差別只在由誰決定呼叫順序：agent 版由 LangGraph 裡的 LLM 決定，MCP 版由連上來的 MCP client（例如 Claude Code、Claude Desktop）決定。呼叫順序寫在 server 的 instructions 裡。這個模式不需要設定任何 LLM 金鑰。
