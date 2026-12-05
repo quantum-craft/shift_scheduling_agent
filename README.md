@@ -43,7 +43,7 @@ flowchart LR
 7. `add_min_work_days_optimization`、`add_worker_day_off_requests_optimization`：加入最佳化目標。
 8. `execute_ortools_scheduling_group_solvers`：求解，回傳每個群組的狀態（OPTIMAL、FEASIBLE、INFEASIBLE），並把班表以表格印在服務的終端機輸出。
 
-模型綁定工具時關閉了平行呼叫（`parallel_tool_calls=False`），確保步驟照順序執行。任何一步失敗，agent 會把錯誤回報給使用者，不會繼續硬算。
+模型綁定工具時關閉了平行呼叫（`parallel_tool_calls=False`），確保步驟照順序執行；Gemini 與 Ollama 的 API 沒有這個參數，改成模型一次回多個工具呼叫時只執行第一個，其餘留到下一輪。任何一步失敗，agent 會把錯誤回報給使用者，不會繼續硬算。
 
 ### 求解器模型
 
@@ -91,6 +91,7 @@ local_data/                本機開發用的範例資料（姓名與員工 ID �
    | `azure`（預設） | `AZURE_OPENAI_ENDPOINT`、`AZURE_OPENAI_API_KEY`，`AZURE_DEPLOYMENT` 改成你自己的部署名稱 |
    | `openai` | `OPENAI_API_KEY` |
    | `anthropic` | `ANTHROPIC_API_KEY`、`ANTHROPIC_MODEL` |
+   | `gemini` | `GOOGLE_API_KEY`、`GEMINI_MODEL` |
    | `ollama`（地端開源模型） | `OLLAMA_MODEL`（預設 `glm-4.7-flash`）；先安裝 [Ollama](https://ollama.com) 並執行 `ollama pull glm-4.7-flash`，不需要 API key |
 
    沒有 LangSmith 帳號時，把 `LANGSMITH_TRACING` 設為 `false`。
@@ -121,7 +122,7 @@ docker compose up
 
 API 文件在 `localhost:8246/docs`。
 
-`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。模型名稱在 `openai` 下直接生效；在 `azure` 下實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定；在 `anthropic` 下由 `ANTHROPIC_MODEL` 決定；在 `ollama` 下由 `OLLAMA_MODEL` 決定，模型必須支援 tool calling。
+`configurable` 可以指定模型名稱（`gpt-4o`、`gpt-4.1`、`gpt-4.1-mini`、`gpt-4.1-nano`）與系統提示。模型名稱在 `openai` 下直接生效；在 `azure` 下實際使用的模型由 `AZURE_DEPLOYMENT` 指向的部署決定；在 `anthropic` 下由 `ANTHROPIC_MODEL` 決定；在 `gemini` 下由 `GEMINI_MODEL` 決定；在 `ollama` 下由 `OLLAMA_MODEL` 決定，模型必須支援 tool calling。
 
 使用 Ollama 時的兩個設定：`OLLAMA_NUM_CTX`（預設 16384）是 context 長度，Ollama 的預設值放不下系統提示、10 個工具的定義和多輪工具結果；以容器執行時，`OLLAMA_BASE_URL` 要改成 `http://host.docker.internal:11434` 才連得到主機上的 Ollama。
 

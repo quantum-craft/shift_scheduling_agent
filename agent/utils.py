@@ -2,19 +2,22 @@ import os
 from functools import lru_cache
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import AIMessage
+from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_ollama import ChatOllama
 from langchain_openai import AzureChatOpenAI, ChatOpenAI
 from agent.shift_scheduling_tools import shift_scheduling_tool_list
 
-SUPPORTED_LLM_PROVIDERS = ("azure", "openai", "anthropic", "ollama")
+SUPPORTED_LLM_PROVIDERS = ("azure", "openai", "anthropic", "gemini", "ollama")
+# 這些供應商的 API 沒有關閉平行工具呼叫的參數
+PROVIDERS_WITHOUT_PARALLEL_SWITCH = ("gemini", "ollama")
 
 
 @lru_cache(maxsize=16)
 def get_model_with_shift_scheduling_tool(model_name: str):
     model = get_model(model_name)
 
-    if get_llm_provider() == "ollama":
-        # Ollama 的 API 沒有關閉平行工具呼叫的參數. 排班工具有先後順序,
+    if get_llm_provider() in PROVIDERS_WITHOUT_PARALLEL_SWITCH:
+        # Gemini 與 Ollama 的 API 沒有關閉平行工具呼叫的參數. 排班工具有先後順序,
         # 所以模型一次回多個工具呼叫時只保留第一個, 其餘留到下一輪.
         return model.bind_tools(shift_scheduling_tool_list) | _keep_first_tool_call
 
@@ -31,7 +34,7 @@ def _keep_first_tool_call(message: AIMessage) -> AIMessage:
 
 
 def get_llm_provider() -> str:
-    """LLM 供應商由環境變數 LLM_PROVIDER 決定: azure(預設), openai, anthropic, ollama."""
+    """LLM 供應商由環境變數 LLM_PROVIDER 決定: azure(預設), openai, anthropic, gemini, ollama."""
 
     provider = (os.getenv("LLM_PROVIDER") or "azure").strip().lower()
     if provider not in SUPPORTED_LLM_PROVIDERS:
@@ -63,6 +66,17 @@ def get_model(model_name: str):
             )
 
         return ChatAnthropic(model=anthropic_model)
+
+    if provider == "gemini":
+        # 使用 GOOGLE_API_KEY (Gemini Developer API); 模型由環境變數 GEMINI_MODEL 指定,
+        # 理由同 anthropic.
+        gemini_model = os.getenv("GEMINI_MODEL")
+        if not gemini_model:
+            raise ValueError(
+                "LLM_PROVIDER=gemini 時, 環境變數 GEMINI_MODEL 未設定或為空值"
+            )
+
+        return ChatGoogleGenerativeAI(model=gemini_model)
 
     if provider == "ollama":
         # 地端開源模型: 由本機的 Ollama 服務提供, 不需要 API key.
